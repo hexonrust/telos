@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Telos — DeFi Tracker</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #00003a;
+      --surface: #00004d;
+      --surface2: #00005c;
+      --border: #0a1a6e;
+      --accent: #7ee8fa;
+      --accent-dim: rgba(126,232,250,0.09);
+      --accent-glow: rgba(126,232,250,0.18);
+      --text: #fffafa;
+      --muted: #6d8196;
+      --muted2: #a0b8cc;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'DM Mono', monospace;
+    }
+
+    html, body {
+      background-color: #00003a;
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      background: #00003a;
+      background-color: #00003a;
+      color: #fffafa;
+      font-family: var(--font-display);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overflow-x: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grid overlay */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(126,232,250,0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(126,232,250,0.07) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-color: #00003a;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glow */
+    .glow-bg {
+      position: fixed;
+      top: -200px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 400px;
+      background: radial-gradient(ellipse, rgba(126,232,250,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      padding: 32px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #fffafa;
+      text-decoration: none;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7ee8fa;
+      box-shadow: 0 0 10px #7ee8fa;
+      animation: pulse 2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 10px #7ee8fa; }
+      50% { opacity: 0.5; box-shadow: 0 0 4px #7ee8fa; }
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #7ee8fa;
+      background: rgba(126,232,250,0.09);
+      border: 1px solid rgba(126,232,250,0.25);
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .hero-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #7ee8fa;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.1s;
+    }
+
+    .hero h1 {
+      font-size: clamp(36px, 6vw, 60px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -2px;
+      color: #fffafa;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+
+    .hero h1 span { color: #7ee8fa; }
+
+    .hero p {
+      margin-top: 16px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #a0b8cc;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.3s;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Search */
+    .search-wrap {
+      margin: 36px auto 0;
+      max-width: 560px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.4s;
+    }
+
+    .search-inner {
+      display: flex;
+      align-items: center;
+      background: #00004d;
+      border: 1px solid #0a1a6e;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-inner:focus-within {
+      border-color: rgba(126,232,250,0.4);
+      box-shadow: 0 0 0 3px rgba(126,232,250,0.15);
+    }
+
+    .search-icon {
+      padding: 0 16px;
+      color: #6d8196;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .search-inner input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 16px 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #fffafa;
+      min-width: 0;
+    }
+
+    .search-inner input::placeholder { color: #6d8196; }
+
+    .search-btn {
+      margin: 6px;
+      padding: 10px 20px;
+      background: #7ee8fa;
+      color: #00003a;
+      border: none;
+      border-radius: 8px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      white-space: nowrap;
+      flex-shrink: 0;
+     
+    }
+
+    .search-btn:active { opacity: 0.8; transform: scale(0.95); }
+
+    .search-hint {
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #6d8196;
+      text-align: center;
+    }
+
+    /* Stats */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 48px 0 36px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.5s;
+    }
+
+    .stat-card {
+      background: #00004d;
+      border: 1px solid #0a1a6e;
+      border-radius: 12px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #7ee8fa, transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .stat-card:hover::before { opacity: 1; }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #6d8196;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      margin-bottom: 10px;
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: #fffafa;
+      line-height: 1;
+    }
+
+    .stat-value.green { color: #7ee8fa; }
+
+    .stat-sub {
+      margin-top: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #a0b8cc;
+    }
+
+    /* Section head */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #a0b8cc;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .section-action {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #7ee8fa;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    /* Positions */
+    .positions {
+      margin-bottom: 36px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.6s;
+    }
+
+    .table-wrap {
+      background: #00004d;
+      border: 1px solid #0a1a6e;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .table-head {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr;
+      padding: 12px 20px;
+      border-bottom: 1px solid #0a1a6e;
+      background: #00005c;
+    }
+
+    .th {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #6d8196;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr;
+      padding: 16px 20px;
+      border-bottom: 1px solid #0a1a6e;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .table-row:last-child { border-bottom: none; }
+    .table-row:active { background: #00005c; }
+
+    .protocol-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .protocol-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .protocol-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fffafa;
+      line-height: 1.2;
+    }
+
+    .protocol-type {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #a0b8cc;
+      margin-top: 2px;
+    }
+
+    .td {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: #fffafa;
+    }
+
+    .td.green { color: #7ee8fa; }
+
+    .apy-badge {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(126,232,250,0.09);
+      border: 1px solid rgba(126,232,250,0.2);
+      color: #7ee8fa;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .chain-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid #0a1a6e;
+      color: #a0b8cc;
+      background: #00005c;
+    }
+
+    /* Protocols */
+    .protocols {
+      margin-bottom: 60px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.7s;
+    }
+
+    .protocol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .proto-card {
+      background: #00004d;
+      border: 1px solid #0a1a6e;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .proto-card:hover { border-color: rgba(126,232,250,0.3); transform: translateY(-2px); }
+
+    .proto-emoji {
+      font-size: 22px;
+      width: 40px;
+      height: 40px;
+      background: #00005c;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .proto-name { font-size: 13px; font-weight: 700; color: #fffafa; }
+    .proto-apy { font-family: var(--font-mono); font-size: 11px; color: #7ee8fa; margin-top: 2px; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid #0a1a6e;
+      padding: 24px 0;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.8s;
+    }
+
+    .footer-text { font-family: var(--font-mono); font-size: 11px; color: #6d8196; }
+    .footer-text span { color: #7ee8fa; }
+
+    /* Skeleton loader */
+  .skeleton-row {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1fr 1fr 1fr;
+    padding: 16px 20px;
+    border-bottom: 1px solid #0a1a6e;
+    align-items: center;
+    gap: 12px;
+  }
+  .skeleton-row:last-child { border-bottom: none; }
+
+  .sk {
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #00005c 25%, #0a1a6e 50%, #00005c 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+  }
+  .sk-wide { width: 80%; }
+  .sk-med  { width: 60%; }
+  .sk-short { width: 40%; }
+
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  /* ── Load screen ── */
+#loadScreen {
+  position: fixed;
+  inset: 0;
+  background: #00003a;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+#loadScreen.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.load-inner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.load-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #fffafa;
+}
+
+.load-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #7ee8fa;
+  box-shadow: 0 0 16px #7ee8fa;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.load-bar-wrap {
+  width: 200px;
+  height: 2px;
+  background: #0a1a6e;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.load-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00005c, #7ee8fa);
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+.load-text {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #6d8196;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+    /* Mobile */
+    @media (max-width: 640px) {
+      .wrap { padding: 0 16px; }
+      header { padding: 20px 0 0; }
+      .badge { font-size: 10px; padding: 3px 8px; }
+      .hero { padding: 36px 0 28px; }
+      .hero h1 { letter-spacing: -1px; }
+      .hero p br { display: none; }
+      .search-wrap { margin-top: 20px; }
+      .search-inner input { font-size: 12px; padding: 14px 0; }
+      .search-btn { padding: 8px 14px; font-size: 12px; }
+
+      .stats-bar {
+        grid-template-columns: 1fr 1fr;
+        margin: 28px 0 20px;
+        gap: 10px;
+      }
+      .stats-bar .stat-card:last-child { grid-column: span 2; }
+      .stat-value { font-size: 22px; }
+
+      .table-head, .table-row {
+        grid-template-columns: 2fr 1fr 1fr;
+        padding: 12px 14px;
+      }
+      .th:nth-child(2), .th:nth-child(5) { display: none; }
+      .table-row > .td:nth-child(2),
+      .table-row > .td:nth-child(5) { display: none; }
+      .protocol-icon { width: 30px; height: 30px; font-size: 14px; border-radius: 8px; }
+      .protocol-name { font-size: 12px; }
+      .protocol-info { gap: 8px; }
+      .apy-badge { font-size: 11px; padding: 3px 7px; }
+
+      .protocol-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .proto-card { padding: 12px; gap: 8px; }
+      .proto-emoji { width: 34px; height: 34px; font-size: 18px; }
+      .proto-name { font-size: 12px; }
+      .proto-apy { font-size: 10px; }
+
+      footer { flex-direction: column; gap: 6px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+<div id="loadScreen">
+  <div class="load-inner">
+    <div class="load-logo">
+      <span class="load-dot"></span>
+      Telos
+    </div>
+    <div class="load-bar-wrap">
+      <div class="load-bar" id="loadBar"></div>
+    </div>
+    <p class="load-text" id="loadText">Initializing...</p>
+  </div>
+</div>
+<!-- Backgrounds as real elements, not pseudo-elements -->
+<div class="grid-bg"></div>
+<div class="glow-bg"></div>
+
+<div class="wrap">
+
+  <header>
+    <a class="logo" href="#">
+      <span class="logo-dot"></span>
+      Telos
+    </a>
+    <span class="badge">v1.0 — live</span>
+  </header>
+
+  <section class="hero">
+    <p class="hero-label">DeFi Portfolio Tracker</p>
+    <h1>Track your <span>yields.</span><br>Own your chain.</h1>
+    <p>Paste a wallet address to see your DeFi positions,<br>live APYs, and earned yield across protocols.</p>
+
+    <div class="search-wrap">
+      <div class="search-inner">
+        <span class="search-icon">⬡</span>
+        <input type="text" placeholder="0x... or ENS name" id="walletInput" />
+        <button class="search-btn" onclick="handleSearch()">Fetch</button>
+      </div>
+      <p class="search-hint">Supports Ethereum · BNB Chain · Polygon</p>
+    </div>
+  </section>
+
+  <div class="stats-bar">
+    <div class="stat-card">
+      <div class="stat-label">Total Value</div>
+      <div class="stat-value">$4,820</div>
+      <div class="stat-sub">across 3 protocols</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Earned</div>
+      <div class="stat-value green">+$214.60</div>
+      <div class="stat-sub">all time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Best APY</div>
+      <div class="stat-value">18.4%</div>
+      <div class="stat-sub">USDC / Aave v3</div>
+    </div>
+  </div>
+
+  <div class="positions">
+    <div class="section-head">
+      <span class="section-title">Active Positions</span>
+      <span class="section-action">+ Add manual</span>
+    </div>
+    <div class="table-wrap">
+      <div class="table-head">
+        <span class="th">Protocol</span>
+        <span class="th">Deposited</span>
+        <span class="th">APY</span>
+        <span class="th">Earned</span>
+        <span class="th">Chain</span>
+      </div>
+      <div class="skeleton-wrap" id="skeletonRows" style="display:none;">
+  <div class="skeleton-row"><div class="sk sk-wide"></div><div class="sk sk-med"></div><div class="sk sk-short"></div><div class="sk sk-short"></div><div class="sk sk-short"></div></div>
+  <div class="skeleton-row"><div class="sk sk-wide"></div><div class="sk sk-med"></div><div class="sk sk-short"></div><div class="sk sk-short"></div><div class="sk sk-short"></div></div>
+  <div class="skeleton-row"><div class="sk sk-wide"></div><div class="sk sk-med"></div><div class="sk sk-short"></div><div class="sk sk-short"></div><div class="sk sk-short"></div></div>
+</div>
+      <div class="table-row">
+        <div class="protocol-info">
+          <div class="protocol-icon" style="background:#0a1a3a;">🔷</div>
+          <div>
+            <div class="protocol-name">Aave v3</div>
+            <div class="protocol-type">Lending · USDC</div>
+          </div>
+        </div>
+        <div class="td">$2,000.00</div>
+        <div class="td"><span class="apy-badge">↑ 18.4%</span></div>
+        <div class="td green">+$102.40</div>
+        <div class="td"><span class="chain-tag">ETH</span></div>
+      </div>
+      <div class="table-row">
+        <div class="protocol-info">
+          <div class="protocol-icon" style="background:#0a2a1a;">🦄</div>
+          <div>
+            <div class="protocol-name">Uniswap v3</div>
+            <div class="protocol-type">LP · ETH/USDC</div>
+          </div>
+        </div>
+        <div class="td">$1,820.00</div>
+        <div class="td"><span class="apy-badge">↑ 11.2%</span></div>
+        <div class="td green">+$84.20</div>
+        <div class="td"><span class="chain-tag">ETH</span></div>
+      </div>
+      <div class="table-row">
+        <div class="protocol-info">
+          <div class="protocol-icon" style="background:#1a0a2a;">🥞</div>
+          <div>
+            <div class="protocol-name">PancakeSwap</div>
+            <div class="protocol-type">Yield · CAKE</div>
+          </div>
+        </div>
+        <div class="td">$1,000.00</div>
+        <div class="td"><span class="apy-badge">↑ 8.7%</span></div>
+        <div class="td green">+$28.00</div>
+        <div class="td"><span class="chain-tag">BSC</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="protocols">
+    <div class="section-head">
+      <span class="section-title">Explore Protocols</span>
+      <span class="section-action">View all →</span>
+    </div>
+    <div class="protocol-grid">
+      <div class="proto-card">
+        <div class="proto-emoji">🔷</div>
+        <div><div class="proto-name">Aave v3</div><div class="proto-apy">up to 18.4% APY</div></div>
+      </div>
+      <div class="proto-card">
+        <div class="proto-emoji">🦄</div>
+        <div><div class="proto-name">Uniswap v3</div><div class="proto-apy">up to 11.2% APY</div></div>
+      </div>
+      <div class="proto-card">
+        <div class="proto-emoji">📈</div>
+        <div><div class="proto-name">Compound</div><div class="proto-apy">up to 9.1% APY</div></div>
+      </div>
+      <div class="proto-card">
+        <div class="proto-emoji">🥞</div>
+        <div><div class="proto-name">PancakeSwap</div><div class="proto-apy">up to 8.7% APY</div></div>
+      </div>
+      <div class="proto-card">
+        <div class="proto-emoji">🌊</div>
+        <div><div class="proto-name">Curve</div><div class="proto-apy">up to 7.3% APY</div></div>
+      </div>
+      <div class="proto-card">
+        <div class="proto-emoji">⚡</div>
+        <div><div class="proto-name">Lido</div><div class="proto-apy">up to 4.2% APY</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span class="footer-text">Telos — built by <span>hex</span></span>
+    <span class="footer-text">data: DefiLlama · Etherscan</span>
+  </footer>
+
+</div>
+
+<script>
+  // ── Loading screen ─────────────────────────────────────
+const loadMessages = [
+  'Initializing...',
+  'Connecting to chain...',
+  'Loading DefiLlama pools...',
+  'Ready.'
+];
+
+async function runLoadScreen() {
+  const bar = document.getElementById('loadBar');
+  const text = document.getElementById('loadText');
+  const screen = document.getElementById('loadScreen');
+
+  const steps = [
+    { width: '30%', msg: loadMessages[0], delay: 300 },
+    { width: '55%', msg: loadMessages[1], delay: 600 },
+    { width: '80%', msg: loadMessages[2], delay: 900 },
+    { width: '100%', msg: loadMessages[3], delay: 400 },
+  ];
+
+  for (const step of steps) {
+    await new Promise(r => setTimeout(r, step.delay));
+    bar.style.width = step.width;
+    text.textContent = step.msg;
+  }
+
+  await new Promise(r => setTimeout(r, 400));
+  screen.classList.add('hidden');
+}
+ const ETHERSCAN_KEY = 'TNBEY7XAAJ564VPMRX1XNAGU1PZT9RZF5J';
+
+const CHAINS = [
+  { id: '1',   name: 'ETH' },
+  { id: '56',  name: 'BSC' },
+  { id: '137', name: 'Polygon' },
+];
+
+let defiLlamaPools = [];
+
+// ── DefiLlama ──────────────────────────────────────────
+async function loadDefiLlamaPools() {
+  try {
+    const res = await fetch('https://yields.llama.fi/pools');
+    const data = await res.json();
+    defiLlamaPools = data.data || [];
+    console.log(`Loaded ${defiLlamaPools.length} pools from DefiLlama`);
+  } catch (e) {
+    console.error('DefiLlama fetch failed:', e);
+  }
+}
+
+function getAPYForToken(symbol) {
+  if (!symbol || !defiLlamaPools.length) return null;
+  const match = defiLlamaPools.find(pool =>
+    pool.symbol?.toUpperCase() === symbol.toUpperCase() &&
+    pool.apy !== null && pool.apy > 0
+  );
+  return match ? match.apy.toFixed(2) : null;
+}
+
+// ── Etherscan ──────────────────────────────────────────
+async function fetchETHBalance(address) {
+  try {
+    const res = await fetch(
+      `https://api.etherscan.io/v2/api?chainid=1&module=account&action=balance&address=${address}&tag=latest&apikey=${ETHERSCAN_KEY}`
+    );
+    const data = await res.json();
+    if (data.status !== '1') return null;
+    return (parseFloat(data.result) / 1e18).toFixed(4);
+  } catch (e) {
+    return null;
+  }
+}
+
+async function fetchTokensForChain(address, chain) {
+  try {
+    const res = await fetch(
+      `https://api.etherscan.io/v2/api?chainid=${chain.id}&module=account&action=tokentx&address=${address}&startblock=0&endblock=99999999&page=1&offset=200&sort=desc&apikey=${ETHERSCAN_KEY}`
+    );
+    const data = await res.json();
+    console.log(`Chain ${chain.name}:`, data.status, data.message);
+    if (data.status !== '1' || !data.result?.length) return [];
+
+    const seen = {};
+    for (const tx of data.result) {
+      const key = tx.tokenSymbol + '_' + chain.id;
+      if (!seen[key]) {
+        seen[key] = {
+          TokenName: tx.tokenName,
+          TokenSymbol: tx.tokenSymbol,
+          TokenQuantity: tx.value,
+          TokenDivisor: tx.tokenDecimal,
+          chain: chain.name
+        };
+      }
+    }
+    return Object.values(seen);
+  } catch (e) {
+    console.error(`Error on chain ${chain.name}:`, e);
+    return [];
+  }
+}
+
+// ── Render ─────────────────────────────────────────────
+function formatValue(value, decimals) {
+  const d = parseInt(decimals) || 18;
+  const amount = parseFloat(value) / Math.pow(10, d);
+  if (isNaN(amount) || amount === 0) return '—';
+  if (amount < 0.0001) return '<0.0001';
+  return amount.toLocaleString(undefined, { maximumFractionDigits: 4 });
+}
+
+function showSkeleton(visible) {
+  document.getElementById('skeletonRows').style.display = visible ? 'block' : 'none';
+}
+
+function showError(msg) {
+  const tbody = document.querySelector('.table-wrap');
+  tbody.querySelectorAll('.table-row, .empty-state').forEach(r => r.remove());
+  showSkeleton(false);
+  const div = document.createElement('div');
+  div.className = 'empty-state';
+  div.innerHTML = `<div class="empty-icon">⚠</div><div class="empty-title">${msg}</div>`;
+  tbody.appendChild(div);
+}
+
+function renderPositions(tokens) {
+  const tbody = document.querySelector('.table-wrap');
+  tbody.querySelectorAll('.table-row, .empty-state').forEach(r => r.remove());
+  showSkeleton(false);
+
+  if (tokens.length === 0) {
+    showError('No tokens found across ETH, BSC, or Polygon.');
+    return;
+  }
+
+  tokens.forEach(tx => {
+    const apy = getAPYForToken(tx.TokenSymbol);
+    const apyDisplay = apy
+      ? `<span class="apy-badge">↑ ${apy}%</span>`
+      : `<span class="apy-badge">— %</span>`;
+
+    const row = document.createElement('div');
+    row.className = 'table-row';
+    row.innerHTML = `
+      <div class="protocol-info">
+        <div class="protocol-icon" style="background:#0a1a5c;">🪙</div>
+        <div>
+          <div class="protocol-name">${tx.TokenName || 'Unknown'}</div>
+          <div class="protocol-type">Token · ${tx.TokenSymbol || '???'}</div>
+        </div>
+      </div>
+      <div class="td">${formatValue(tx.TokenQuantity, tx.TokenDivisor)}</div>
+      <div class="td">${apyDisplay}</div>
+      <div class="td green">—</div>
+      <div class="td"><span class="chain-tag">${tx.chain}</span></div>
+    `;
+    tbody.appendChild(row);
+  });
+}
+
+function renderStats(tokens, ethBalance) {
+  const count = tokens.length;
+
+  // Total value — show ETH balance if available
+  const valCard = document.querySelectorAll('.stat-card')[0];
+  valCard.querySelector('.stat-value').textContent =
+    count + (count === 1 ? ' token' : ' tokens');
+  valCard.querySelector('.stat-sub').textContent = ethBalance
+    ? `${ethBalance} ETH · across 3 chains`
+    : 'across ETH · BSC · Polygon';
+
+  // Best APY
+  const apys = tokens
+    .map(t => ({ symbol: t.TokenSymbol, apy: parseFloat(getAPYForToken(t.TokenSymbol)) }))
+    .filter(t => !isNaN(t.apy) && t.apy > 0);
+
+  if (apys.length > 0) {
+    const best = apys.reduce((a, b) => a.apy > b.apy ? a : b);
+    const apyCards = document.querySelectorAll('.stat-card');
+    apyCards[2].querySelector('.stat-value').textContent = best.apy.toFixed(1) + '%';
+    apyCards[2].querySelector('.stat-sub').textContent = best.symbol + ' · DefiLlama';
+  }
+  // Total Earned — update card 2
+const earnedCard = document.querySelectorAll('.stat-card')[1];
+earnedCard.querySelector('.stat-value').textContent = '—';
+earnedCard.querySelector('.stat-sub').textContent = 'yield data in Phase 5';
+}
+
+// ── Main ───────────────────────────────────────────────
+async function handleSearch() {
+  const val = document.getElementById('walletInput').value.trim();
+  if (!val) return;
+
+  const btn = document.querySelector('.search-btn');
+  btn.textContent = 'Scanning...';
+  btn.disabled = true;
+  showSkeleton(true);
+  document.querySelector('.table-wrap')
+    .querySelectorAll('.table-row, .empty-state')
+    .forEach(r => r.remove());
+
+  try {
+    const [chainResults, ethBalance] = await Promise.all([
+      Promise.allSettled(CHAINS.map(chain => fetchTokensForChain(val, chain))),
+      fetchETHBalance(val)
+    ]);
+
+    const allTokens = chainResults
+      .filter(r => r.status === 'fulfilled')
+      .flatMap(r => r.value);
+
+    renderPositions(allTokens);
+    renderStats(allTokens, ethBalance);
+
+  } catch (e) {
+    showError('Network error. Check your connection and try again.');
+  } finally {
+    btn.textContent = 'Fetch';
+    btn.disabled = false;
+    showSkeleton(false);
+  }
+}
+
+document.getElementById('walletInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') handleSearch();
+});
+
+// replace the last two lines with this:
+runLoadScreen();
+loadDefiLlamaPools();
+</script>
+
+</body>
+</html>
